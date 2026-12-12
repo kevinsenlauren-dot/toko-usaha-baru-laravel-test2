@@ -1,0 +1,8 @@
+# Agar folder proyek bisa dibuka langsung dari Apache XAMPP:
+#   http://localhost/toko_usaha_baru_laravel/
+# (diarahkan otomatis ke folder public)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^$ public/ [L]
+    RewriteRule (.*) public/$1 [L]
+</IfModule>
