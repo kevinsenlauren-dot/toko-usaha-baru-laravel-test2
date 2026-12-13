@@ -15,8 +15,15 @@
     <div class="alert alert-success"><i class="bi bi-check-circle-fill"></i> Tidak ada barang dengan stok menipis.</div>
 @else
 <div class="table-responsive">
-    <table class="table table-hover align-middle small">
-        <thead class="table-light"><tr><th>Kode</th><th>Barang</th><th>Kategori</th><th class="text-end">Stok</th><th class="text-end">Minimum</th><th>Kondisi</th></tr></thead>
+    <table class="table table-hover align-middle small" data-sortable>
+        <thead class="table-light"><tr>
+            <th data-sort="text">Kode <i class="bi bi-arrow-down-up sort-indicator"></i></th>
+            <th data-sort="text">Barang <i class="bi bi-arrow-down-up sort-indicator"></i></th>
+            <th data-sort="text">Kategori <i class="bi bi-arrow-down-up sort-indicator"></i></th>
+            <th class="text-end" data-sort="number">Stok <i class="bi bi-arrow-down-up sort-indicator"></i></th>
+            <th class="text-end" data-sort="number">Minimum <i class="bi bi-arrow-down-up sort-indicator"></i></th>
+            <th data-sort="text">Kondisi <i class="bi bi-arrow-down-up sort-indicator"></i></th>
+        </tr></thead>
         <tbody>
         @foreach($barang as $b)
             @php $habis = $b->stok_akhir <= 0; $tipis = $b->stok_akhir <= $b->stok_minimum; @endphp
@@ -24,8 +31,8 @@
                 <td>{{ $b->kode_barang }}</td>
                 <td class="fw-semibold">{{ $b->nama_barang }}</td>
                 <td>{{ $b->kategori }}</td>
-                <td class="text-end fw-bold">{{ $b->stok_akhir }} {{ $b->satuan }}</td>
-                <td class="text-end">{{ $b->stok_minimum }}</td>
+                <td class="text-end fw-bold" data-sort-value="{{ $b->stok_akhir }}">{{ $b->stok_akhir }} {{ $b->satuan }}</td>
+                <td class="text-end" data-sort-value="{{ $b->stok_minimum }}">{{ $b->stok_minimum }}</td>
                 <td>
                     @if($habis) <span class="badge bg-danger">Habis</span>
                     @elseif($tipis) <span class="badge bg-warning text-dark">Menipis</span>

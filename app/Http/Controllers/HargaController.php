@@ -12,6 +12,9 @@ class HargaController extends Controller
     public function index(Request $request)
     {
         $cari = trim((string) $request->query('cari', ''));
+        $kategoriDipilih = trim((string) $request->query('kategori', ''));
+        $kategoris = DB::table('barang')->whereNotNull('kategori')->where('kategori', '<>', '')
+            ->distinct()->orderBy('kategori')->pluck('kategori');
 
         $q = DB::table('barang')->select('*');
         if ($cari !== '') {
@@ -20,10 +23,14 @@ class HargaController extends Controller
                 $w->where('nama_barang', 'like', $kw)->orWhere('kode_barang', 'like', $kw)->orWhere('kategori', 'like', $kw);
             });
         }
+        if ($kategoriDipilih !== '') {
+            $q->where('kategori', $kategoriDipilih);
+        }
+
         // Harga 0 (belum diisi) ditampilkan paling atas agar cepat dilengkapi
         $barang = $q->orderByRaw('harga_jual > 0')->orderBy('nama_barang')->get();
 
-        return view('harga.index', compact('barang', 'cari'));
+        return view('harga.index', compact('barang', 'cari', 'kategoriDipilih', 'kategoris'));
     }
 
     public function update(Request $request, $id)

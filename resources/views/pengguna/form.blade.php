@@ -27,7 +27,7 @@
         <label class="form-label small fw-bold">Peran <span class="text-danger">*</span></label>
         @if($superAdmin)
             <input type="hidden" name="peran" value="admin">
-            <input type="text" class="form-control rounded-3" value="Super Administrator" disabled>
+            <input type="text" class="form-control rounded-3" value="Administrator" disabled>
             <div class="form-text text-primary"><i class="bi bi-shield-lock-fill"></i> Peran akun ID-01 dikunci dan tidak dapat diubah.</div>
         @else
             <select name="peran" class="form-select rounded-3" required>

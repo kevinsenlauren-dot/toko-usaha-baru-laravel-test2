@@ -29,7 +29,7 @@
                     @forelse($list as $i => $t)
                         <div class="{{ $i === 0 ? 'fw-bold text-success' : 'text-muted' }}">
                             @if($i === 0) <i class="bi bi-star-fill"></i> @endif
-                            {{ $t->nama_distributor }}: Rp {{ number_format($t->harga_beli, 0, ',', '.') }}
+                            {{ $t->nama_distributor ?: 'Distributor dihapus' }}: Rp {{ number_format($t->harga_beli, 0, ',', '.') }}
                             <span style="font-size:.7rem">({{ date('d/m/y', strtotime($t->tanggal)) }})</span>
                             @if($i === 0 && count($list) > 1) <span class="badge bg-success">Termurah</span> @endif
                         </div>

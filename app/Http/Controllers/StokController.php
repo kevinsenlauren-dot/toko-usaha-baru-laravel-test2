@@ -46,7 +46,7 @@ class StokController extends Controller
             // Urut terbaru dulu; per (barang, distributor) hanya ambil pembelian paling baru
             $riwayat = DB::table('detail_barang_masuk as dbm')
                 ->join('barang_masuk as bm', 'dbm.id_barang_masuk', '=', 'bm.id_barang_masuk')
-                ->join('distributor as d', 'bm.id_distributor', '=', 'd.id_distributor')
+                ->leftJoin('distributor as d', 'bm.id_distributor', '=', 'd.id_distributor')
                 ->whereIn('dbm.id_barang', $ids)
                 ->orderByDesc('bm.tanggal')->orderByDesc('bm.id_barang_masuk')
                 ->select('dbm.id_barang', 'd.id_distributor', 'd.nama_distributor', 'dbm.harga_beli', 'bm.tanggal')
@@ -87,6 +87,19 @@ class StokController extends Controller
             ->get();
 
         return view('stok.penyesuaian', compact('barang', 'log'));
+    }
+
+    public function hapusPenyesuaian($id)
+    {
+        $id = (int) $id;
+        $log = DB::table('log_opname')->where('id_opname', $id)->first();
+        abort_if(!$log, 404);
+
+        // Menghapus catatan audit saja; stok terkini tidak diubah/dibalikkan.
+        DB::table('log_opname')->where('id_opname', $id)->delete();
+
+        return redirect()->route('stok.penyesuaian')
+            ->with('success', 'Riwayat penyesuaian berhasil dihapus dari database. Stok terkini tidak berubah.');
     }
 
     public function simpanPenyesuaian(Request $request)

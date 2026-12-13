@@ -9,6 +9,11 @@
     <style>
         .nav-scroll { overflow-x: auto; white-space: nowrap; flex-wrap: nowrap; padding-bottom: .25rem; }
         .nav-scroll .nav-link { font-size: .85rem; padding: .35rem .8rem; }
+        table[data-sortable] thead th[data-sort] { cursor: pointer; user-select: none; white-space: nowrap; }
+        table[data-sortable] thead th[data-sort]:hover { color: var(--bs-info-text-emphasis); background-color: var(--bs-info-bg-subtle); }
+        table[data-sortable] thead th .sort-indicator { display: inline-block; margin-left: .25rem; opacity: .55; }
+        table[data-sortable] thead th[aria-sort="ascending"] .sort-indicator,
+        table[data-sortable] thead th[aria-sort="descending"] .sort-indicator { opacity: 1; color: var(--bs-info-text-emphasis); }
     </style>
 </head>
 <body class="bg-light">
@@ -89,6 +94,54 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Klik judul kolom untuk mengurutkan baris tabel (tanpa reload halaman).
+    document.addEventListener('click', function (event) {
+        const header = event.target.closest('table[data-sortable] thead th[data-sort]');
+        if (!header) return;
+
+        const table = header.closest('table');
+        const tbody = table.querySelector('tbody');
+        if (!tbody) return;
+
+        const columnIndex = Array.from(header.parentElement.children).indexOf(header);
+        const currentDirection = header.getAttribute('aria-sort');
+        const direction = currentDirection === 'ascending' ? 'descending' : 'ascending';
+        const type = header.dataset.sort || 'text';
+        const rows = Array.from(tbody.querySelectorAll('tr')).filter(row => row.children.length > columnIndex);
+
+        const valueFor = row => {
+            const cell = row.children[columnIndex];
+            return (cell.dataset.sortValue ?? cell.textContent).trim();
+        };
+        const compare = (a, b) => {
+            if (type === 'number') {
+                const numberA = Number(a.replace(/[^0-9.-]/g, '')) || 0;
+                const numberB = Number(b.replace(/[^0-9.-]/g, '')) || 0;
+                return numberA - numberB;
+            }
+            if (type === 'date') return a.localeCompare(b);
+            return a.localeCompare(b, 'id', { numeric: true, sensitivity: 'base' });
+        };
+
+        rows.sort((rowA, rowB) => {
+            const result = compare(valueFor(rowA), valueFor(rowB));
+            return direction === 'ascending' ? result : -result;
+        });
+        rows.forEach(row => tbody.appendChild(row));
+
+        table.querySelectorAll('thead th[data-sort]').forEach(th => {
+            th.removeAttribute('aria-sort');
+            const icon = th.querySelector('.sort-indicator');
+            if (icon) icon.className = 'bi bi-arrow-down-up sort-indicator';
+        });
+        header.setAttribute('aria-sort', direction);
+        const indicator = header.querySelector('.sort-indicator');
+        if (indicator) indicator.className = direction === 'ascending'
+            ? 'bi bi-sort-up sort-indicator'
+            : 'bi bi-sort-down sort-indicator';
+    });
+</script>
 @stack('skrip')
 </body>
 </html>

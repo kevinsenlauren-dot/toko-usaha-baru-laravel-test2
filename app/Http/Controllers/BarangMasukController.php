@@ -21,7 +21,7 @@ class BarangMasukController extends Controller
         $akhir = date('Y-m-t', strtotime($awal));
 
         $daftar = DB::table('barang_masuk as bm')
-            ->join('distributor as d', 'bm.id_distributor', '=', 'd.id_distributor')
+            ->leftJoin('distributor as d', 'bm.id_distributor', '=', 'd.id_distributor')
             ->leftJoin('detail_barang_masuk as dbm', 'bm.id_barang_masuk', '=', 'dbm.id_barang_masuk')
             ->whereBetween('bm.tanggal', [$awal, $akhir])
             ->groupBy('bm.id_barang_masuk', 'bm.tanggal', 'bm.no_referensi', 'bm.total_pembelian', 'd.nama_distributor')
@@ -105,7 +105,7 @@ class BarangMasukController extends Controller
     public function show($id)
     {
         $bm = DB::table('barang_masuk as bm')
-            ->join('distributor as d', 'bm.id_distributor', '=', 'd.id_distributor')
+            ->leftJoin('distributor as d', 'bm.id_distributor', '=', 'd.id_distributor')
             ->leftJoin('pengguna as p', 'bm.id_pengguna', '=', 'p.id_pengguna')
             ->where('bm.id_barang_masuk', (int) $id)
             ->select('bm.*', 'd.nama_distributor', 'p.nama_lengkap')

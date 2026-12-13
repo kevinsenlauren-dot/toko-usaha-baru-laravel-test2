@@ -7,17 +7,28 @@
 
 @section('isi')
 <form method="GET" class="row g-2 mb-3">
-    <div class="col-12 col-md-7">
-        <input type="text" name="cari" class="form-control rounded-3" placeholder="Cari nama, kode, kategori, atau merek..." value="{{ $cari }}">
+    <div class="col-12 col-md-4">
+        <input type="text" name="cari" class="form-control rounded-3" placeholder="Cari nama, kode, atau merek..." value="{{ $cari }}">
     </div>
-    <div class="col-8 col-md-3">
+    <div class="col-6 col-md-3">
+        <select name="kategori" class="form-select rounded-3">
+            <option value="">Semua Kategori</option>
+            @foreach($kategoris as $namaKategori)
+                <option value="{{ $namaKategori }}" @selected($kategoriDipilih === $namaKategori)>{{ $namaKategori }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="col-6 col-md-3">
         <select name="status" class="form-select rounded-3">
             <option value="semua" @selected($status === 'semua')>Semua status</option>
             <option value="aktif" @selected($status === 'aktif')>Aktif</option>
             <option value="nonaktif" @selected($status === 'nonaktif')>Nonaktif</option>
         </select>
     </div>
-    <div class="col-4 col-md-2 d-grid"><button class="btn btn-info text-white fw-bold rounded-3"><i class="bi bi-search"></i> Cari</button></div>
+    <div class="col-12 col-md-2 d-grid"><button class="btn btn-info text-white fw-bold rounded-3"><i class="bi bi-search"></i> Cari</button></div>
+    @if($cari !== '' || $kategoriDipilih !== '' || $status !== 'semua')
+        <div class="col-12"><a href="{{ route('barang.index') }}" class="btn btn-sm btn-outline-secondary">Reset Pencarian</a></div>
+    @endif
 </form>
 
 <div class="table-responsive">

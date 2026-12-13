@@ -12,6 +12,9 @@ class BarangController extends Controller
     {
         $cari   = trim((string) $request->query('cari', ''));
         $status = $request->query('status', 'semua'); // semua | aktif | nonaktif
+        $kategoriDipilih = trim((string) $request->query('kategori', ''));
+        $kategoris = DB::table('barang')->whereNotNull('kategori')->where('kategori', '<>', '')
+            ->distinct()->orderBy('kategori')->pluck('kategori');
 
         $q = DB::table('barang as b')
             ->leftJoin('detail_stok as ds', 'b.id_barang', '=', 'ds.id_barang')
@@ -26,6 +29,9 @@ class BarangController extends Controller
                   ->orWhere('b.merek', 'like', $kw);
             });
         }
+        if ($kategoriDipilih !== '') {
+            $q->where('b.kategori', $kategoriDipilih);
+        }
         if ($status === 'aktif') {
             $q->where('b.status_aktif', 1);
         } elseif ($status === 'nonaktif') {
@@ -34,7 +40,7 @@ class BarangController extends Controller
 
         $barang = $q->orderBy('b.nama_barang')->get();
 
-        return view('barang.index', compact('barang', 'cari', 'status'));
+        return view('barang.index', compact('barang', 'cari', 'status', 'kategoriDipilih', 'kategoris'));
     }
 
     public function create()

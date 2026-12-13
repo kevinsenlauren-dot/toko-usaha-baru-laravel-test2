@@ -32,7 +32,7 @@
                 @foreach($pembelian as $p)
                     <tr>
                         <td>{{ date('d/m/Y', strtotime($p->tanggal)) }}</td>
-                        <td class="fw-semibold">{{ $p->nama_distributor }}</td>
+                        <td class="fw-semibold">{{ $p->nama_distributor ?: 'Distributor dihapus' }}</td>
                         <td>{{ $p->no_referensi ?: '-' }}</td>
                         <td class="text-end fw-bold">Rp {{ number_format($p->total_pembelian, 0, ',', '.') }}</td>
                         <td class="text-end"><a href="{{ route('barang-masuk.show', $p->id_barang_masuk) }}" class="btn btn-sm btn-outline-info py-0">Detail</a></td>

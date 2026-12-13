@@ -59,6 +59,7 @@ Route::middleware('peran:admin')->group(function () {
     Route::get('/distributor/{id}/ubah', [DistributorController::class, 'edit'])->name('distributor.edit');
     Route::put('/distributor/{id}', [DistributorController::class, 'update'])->name('distributor.update');
     Route::post('/distributor/{id}/status', [DistributorController::class, 'toggle'])->name('distributor.toggle');
+    Route::delete('/distributor/{id}', [DistributorController::class, 'destroy'])->name('distributor.destroy');
 
     // FR-07 Barang masuk
     Route::get('/barang-masuk', [BarangMasukController::class, 'index'])->name('barang-masuk.index');
@@ -71,6 +72,7 @@ Route::middleware('peran:admin')->group(function () {
     Route::get('/stok/pesan', [StokController::class, 'pesan'])->name('stok.pesan');
     Route::get('/stok/penyesuaian', [StokController::class, 'penyesuaian'])->name('stok.penyesuaian');
     Route::post('/stok/penyesuaian', [StokController::class, 'simpanPenyesuaian'])->name('stok.penyesuaian.simpan');
+    Route::delete('/stok/penyesuaian/{id}', [StokController::class, 'hapusPenyesuaian'])->name('stok.penyesuaian.hapus');
 
     // FR-11, FR-12 Laporan
     Route::get('/laporan/penjualan', [LaporanController::class, 'penjualan'])->name('laporan.penjualan');

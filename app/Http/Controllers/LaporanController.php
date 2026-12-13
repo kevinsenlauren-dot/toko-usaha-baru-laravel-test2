@@ -84,7 +84,7 @@ class LaporanController extends Controller
         $judulPeriode = $awal->locale('id')->translatedFormat('F Y');
 
         $pembelian = DB::table('barang_masuk as bm')
-            ->join('distributor as d', 'bm.id_distributor', '=', 'd.id_distributor')
+            ->leftJoin('distributor as d', 'bm.id_distributor', '=', 'd.id_distributor')
             ->whereBetween('bm.tanggal', [$awal->toDateString(), $akhir->toDateString()])
             ->orderByDesc('bm.tanggal')->orderByDesc('bm.id_barang_masuk')
             ->select('bm.id_barang_masuk', 'bm.tanggal', 'bm.no_referensi', 'bm.total_pembelian', 'd.nama_distributor')

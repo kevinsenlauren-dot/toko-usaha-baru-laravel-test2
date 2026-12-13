@@ -7,7 +7,7 @@
 
 @section('isi')
 <div class="row g-2 mb-3 small">
-    <div class="col-md-3"><span class="text-muted">Distributor</span><div class="fw-bold">{{ $bm->nama_distributor }}</div></div>
+    <div class="col-md-3"><span class="text-muted">Distributor</span><div class="fw-bold">{{ $bm->nama_distributor ?: 'Distributor dihapus' }}</div></div>
     <div class="col-md-3"><span class="text-muted">No. Referensi</span><div class="fw-bold">{{ $bm->no_referensi ?: '-' }}</div></div>
     <div class="col-md-3"><span class="text-muted">Dicatat oleh</span><div class="fw-bold">{{ $bm->nama_lengkap ?? '-' }}</div></div>
     <div class="col-md-3"><span class="text-muted">Catatan</span><div class="fw-bold">{{ $bm->catatan ?: '-' }}</div></div>

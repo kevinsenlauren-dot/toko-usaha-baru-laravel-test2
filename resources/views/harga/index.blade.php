@@ -3,10 +3,22 @@
 @section('subjudul', 'Harga baru otomatis dipakai pada transaksi berikutnya')
 
 @section('isi')
-<form method="GET" class="input-group mb-3">
-    <input type="text" name="cari" class="form-control rounded-start-3" placeholder="Cari nama, kode, atau kategori..." value="{{ $cari }}">
-    <button class="btn btn-info text-white fw-bold"><i class="bi bi-search"></i></button>
-    @if($cari !== '') <a href="{{ route('harga.index') }}" class="btn btn-outline-secondary">Reset</a> @endif
+<form method="GET" class="row g-2 mb-3">
+    <div class="col-12 col-md-6">
+        <input type="text" name="cari" class="form-control rounded-3" placeholder="Cari nama atau kode barang..." value="{{ $cari }}">
+    </div>
+    <div class="col-8 col-md-4">
+        <select name="kategori" class="form-select rounded-3">
+            <option value="">Semua Kategori</option>
+            @foreach($kategoris as $namaKategori)
+                <option value="{{ $namaKategori }}" @selected($kategoriDipilih === $namaKategori)>{{ $namaKategori }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="col-4 col-md-2 d-grid"><button class="btn btn-info text-white fw-bold"><i class="bi bi-search"></i> Cari</button></div>
+    @if($cari !== '' || $kategoriDipilih !== '')
+        <div class="col-12"><a href="{{ route('harga.index') }}" class="btn btn-sm btn-outline-secondary">Reset Pencarian</a></div>
+    @endif
 </form>
 
 <div class="table-responsive">

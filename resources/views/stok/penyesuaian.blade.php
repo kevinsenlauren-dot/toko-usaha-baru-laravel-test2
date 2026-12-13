@@ -46,7 +46,7 @@
         <h6 class="fw-bold text-info">Riwayat Penyesuaian (50 terakhir)</h6>
         <div class="table-responsive" style="max-height: 520px">
             <table class="table table-sm small align-middle">
-                <thead class="table-light"><tr><th>Waktu</th><th>Barang</th><th class="text-end">Sistem</th><th class="text-end">Fisik</th><th class="text-end">Selisih</th><th>Alasan</th></tr></thead>
+                <thead class="table-light"><tr><th>Waktu</th><th>Barang</th><th class="text-end">Sistem</th><th class="text-end">Fisik</th><th class="text-end">Selisih</th><th>Alasan</th><th class="text-end">Aksi</th></tr></thead>
                 <tbody>
                 @forelse($log as $l)
                     <tr>
@@ -56,9 +56,15 @@
                         <td class="text-end">{{ $l->stok_fisik }}</td>
                         <td class="text-end fw-bold {{ $l->selisih < 0 ? 'text-danger' : ($l->selisih > 0 ? 'text-success' : 'text-muted') }}">{{ $l->selisih > 0 ? '+' : '' }}{{ $l->selisih }}</td>
                         <td>{{ $l->alasan }}</td>
+                        <td class="text-end">
+                            <form method="POST" action="{{ route('stok.penyesuaian.hapus', $l->id_opname) }}" onsubmit="return confirm('Hapus riwayat penyesuaian ini secara permanen dari database? Stok terkini tidak akan berubah.')">
+                                @csrf @method('DELETE')
+                                <button class="btn btn-sm btn-outline-danger" title="Hapus riwayat"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="text-center text-muted py-4">Belum ada penyesuaian stok.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted py-4">Belum ada penyesuaian stok.</td></tr>
                 @endforelse
                 </tbody>
             </table>

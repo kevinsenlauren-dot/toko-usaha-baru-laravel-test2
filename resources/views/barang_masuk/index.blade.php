@@ -12,17 +12,25 @@
 </form>
 
 <div class="table-responsive">
-    <table class="table table-hover align-middle small">
-        <thead class="table-light"><tr><th>Tanggal</th><th>Distributor</th><th>No. Ref</th><th class="text-end">Jenis</th><th class="text-end">Total Qty</th><th class="text-end">Total Biaya</th><th></th></tr></thead>
+    <table class="table table-hover align-middle small" data-sortable>
+        <thead class="table-light"><tr>
+            <th data-sort="date">Tanggal <i class="bi bi-arrow-down-up sort-indicator"></i></th>
+            <th data-sort="text">Distributor <i class="bi bi-arrow-down-up sort-indicator"></i></th>
+            <th data-sort="text">No. Ref <i class="bi bi-arrow-down-up sort-indicator"></i></th>
+            <th class="text-end" data-sort="number">Jenis <i class="bi bi-arrow-down-up sort-indicator"></i></th>
+            <th class="text-end" data-sort="number">Total Qty <i class="bi bi-arrow-down-up sort-indicator"></i></th>
+            <th class="text-end" data-sort="number">Total Biaya <i class="bi bi-arrow-down-up sort-indicator"></i></th>
+            <th></th>
+        </tr></thead>
         <tbody>
         @forelse($daftar as $d)
             <tr>
-                <td>{{ date('d/m/Y', strtotime($d->tanggal)) }}</td>
-                <td class="fw-semibold">{{ $d->nama_distributor }}</td>
+                <td data-sort-value="{{ $d->tanggal }}">{{ date('d/m/Y', strtotime($d->tanggal)) }}</td>
+                <td class="fw-semibold">{{ $d->nama_distributor ?: 'Distributor dihapus' }}</td>
                 <td>{{ $d->no_referensi ?: '-' }}</td>
-                <td class="text-end">{{ $d->jenis }}</td>
-                <td class="text-end">{{ $d->total_qty }}</td>
-                <td class="text-end fw-bold">Rp {{ number_format($d->total_pembelian, 0, ',', '.') }}</td>
+                <td class="text-end" data-sort-value="{{ $d->jenis }}">{{ $d->jenis }}</td>
+                <td class="text-end" data-sort-value="{{ $d->total_qty }}">{{ $d->total_qty }}</td>
+                <td class="text-end fw-bold" data-sort-value="{{ $d->total_pembelian }}">Rp {{ number_format($d->total_pembelian, 0, ',', '.') }}</td>
                 <td class="text-end"><a href="{{ route('barang-masuk.show', $d->id_barang_masuk) }}" class="btn btn-sm btn-outline-info">Detail</a></td>
             </tr>
         @empty

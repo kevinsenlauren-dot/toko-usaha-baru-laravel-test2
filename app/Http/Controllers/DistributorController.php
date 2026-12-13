@@ -77,6 +77,20 @@ class DistributorController extends Controller
         );
     }
 
+    public function destroy($id)
+    {
+        $id = (int) $id;
+        $distributor = DB::table('distributor')->where('id_distributor', $id)->first();
+        abort_if(!$distributor, 404);
+
+        // FK barang_masuk perlu ON DELETE SET NULL (lihat patch SQL) agar
+        // riwayat pembelian tetap tersimpan saat master distributor dihapus.
+        DB::table('distributor')->where('id_distributor', $id)->delete();
+
+        return redirect()->route('distributor.index')
+            ->with('success', 'Distributor berhasil dihapus dari database.');
+    }
+
     private function validasi(Request $request): array
     {
         return $request->validate([

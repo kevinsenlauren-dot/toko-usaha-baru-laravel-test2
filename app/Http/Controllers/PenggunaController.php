@@ -67,7 +67,7 @@ class PenggunaController extends Controller
 
         // ID-01 (id_pengguna=1) adalah Super Administrator permanen.
         if ($this->isSuperAdmin($id) && $data['peran'] !== 'admin') {
-            return back()->withInput()->with('error', 'Peran akun ID-01 dikunci sebagai Super Administrator.');
+            return back()->withInput()->with('error', 'Peran akun utama ID-01 dikunci dan tidak dapat diubah.');
         }
 
         if ($p->peran === 'admin' && $data['peran'] !== 'admin' && $this->adminAktifLain($id) === 0) {
@@ -101,7 +101,7 @@ class PenggunaController extends Controller
         abort_if(!$p, 404);
 
         if ($this->isSuperAdmin($id)) {
-            return back()->with('error', 'Akun ID-01 adalah Super Administrator dan tidak dapat dinonaktifkan.');
+            return back()->with('error', 'Akun utama ID-01 tidak dapat dinonaktifkan.');
         }
         if (SesiLogin::adalahPengguna($id)) {
             return back()->with('error', 'Anda tidak dapat menonaktifkan akun yang sedang dipakai.');
@@ -121,7 +121,7 @@ class PenggunaController extends Controller
         abort_if(!$p, 404);
 
         if ($this->isSuperAdmin($id)) {
-            return back()->with('error', 'Akun ID-01 adalah Super Administrator dan tidak dapat dihapus.');
+            return back()->with('error', 'Akun utama ID-01 tidak dapat dihapus.');
         }
         if (SesiLogin::adalahPengguna($id)) {
             return back()->with('error', 'Anda tidak dapat menghapus akun yang sedang dipakai.');
