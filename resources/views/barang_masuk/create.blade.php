@@ -56,52 +56,131 @@
 @endif
 @endsection
 
+@php
+    $itemAwal = old('item', [['id_barang' => '', 'jumlah' => '', 'harga_beli' => '']]);
+@endphp
+
 @push('skrip')
 <script>
-    const barang  = @json($barang);
-    const awal    = @json(old('item', [['id_barang' => '', 'jumlah' => '', 'harga_beli' => '']]));
-    const tbody   = document.getElementById('baris-item');
-    let counter   = 0;
+(() => {
+    const form = document.getElementById('form-masuk');
+    // Halaman ini juga dapat tampil saat belum ada distributor aktif.
+    if (!form) return;
 
-    function rupiah(n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); }
+    const daftarBarang = @json($barang);
+    const dataAwal = @json($itemAwal);
+    const tbody = document.getElementById('baris-item');
+    const totalEl = document.getElementById('grand-total');
+    const tombolTambah = document.getElementById('btn-tambah');
+    let counter = 0;
+
+    function rupiah(nilai) {
+        return 'Rp ' + Math.round(nilai).toLocaleString('id-ID');
+    }
 
     function hitung() {
         let total = 0;
-        tbody.querySelectorAll('tr').forEach(tr => {
-            const q = parseFloat(tr.querySelector('.in-jumlah').value) || 0;
-            const h = parseFloat(tr.querySelector('.in-harga').value) || 0;
-            tr.querySelector('.sub').textContent = rupiah(q * h);
-            total += q * h;
+        tbody.querySelectorAll('tr').forEach((baris) => {
+            const jumlah = Number(baris.querySelector('.in-jumlah').value) || 0;
+            const harga = Number(baris.querySelector('.in-harga').value) || 0;
+            const subtotal = jumlah * harga;
+            baris.querySelector('.sub').textContent = rupiah(subtotal);
+            total += subtotal;
         });
-        document.getElementById('grand-total').textContent = rupiah(total);
+        totalEl.textContent = rupiah(total);
     }
 
-    function tambahBaris(data) {
-        const i = counter++;
-        const tr = document.createElement('tr');
-        const opsi = barang.map(b =>
-            `<option value="${b.id_barang}" ${String(data.id_barang) === String(b.id_barang) ? 'selected' : ''}>${b.nama_barang} (${b.kode_barang}) - ${b.satuan}</option>`
-        ).join('');
-        tr.innerHTML = `
-            <td><select name="item[${i}][id_barang]" class="form-select form-select-sm" required>
-                <option value="">-- Pilih barang --</option>${opsi}</select></td>
-            <td><input type="number" name="item[${i}][jumlah]" class="form-control form-control-sm in-jumlah" min="1" required value="${data.jumlah ?? ''}"></td>
-            <td><input type="number" name="item[${i}][harga_beli]" class="form-control form-control-sm in-harga" min="1" required value="${data.harga_beli ?? ''}"></td>
-            <td class="text-end sub">Rp 0</td>
-            <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger btn-hapus" title="Hapus baris"><i class="bi bi-trash"></i></button></td>`;
-        tbody.appendChild(tr);
+    function tambahBaris(data = {}) {
+        const index = counter++;
+        const baris = document.createElement('tr');
+        const selBarang = document.createElement('select');
+        selBarang.name = `item[${index}][id_barang]`;
+        selBarang.className = 'form-select form-select-sm';
+        selBarang.required = true;
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '-- Pilih barang --';
+        selBarang.appendChild(placeholder);
+
+        daftarBarang.forEach((barang) => {
+            const opsi = document.createElement('option');
+            opsi.value = barang.id_barang;
+            opsi.textContent = `${barang.nama_barang} (${barang.kode_barang}) - ${barang.satuan}`;
+            opsi.selected = String(data.id_barang ?? '') === String(barang.id_barang);
+            selBarang.appendChild(opsi);
+        });
+
+        const inputJumlah = document.createElement('input');
+        inputJumlah.type = 'number';
+        inputJumlah.name = `item[${index}][jumlah]`;
+        inputJumlah.className = 'form-control form-control-sm in-jumlah';
+        inputJumlah.min = '1';
+        inputJumlah.step = '1';
+        inputJumlah.required = true;
+        inputJumlah.value = data.jumlah ?? '';
+
+        const inputHarga = document.createElement('input');
+        inputHarga.type = 'number';
+        inputHarga.name = `item[${index}][harga_beli]`;
+        inputHarga.className = 'form-control form-control-sm in-harga';
+        inputHarga.min = '1';
+        inputHarga.step = '1';
+        inputHarga.required = true;
+        inputHarga.value = data.harga_beli ?? '';
+
+        const kolomBarang = document.createElement('td');
+        kolomBarang.appendChild(selBarang);
+        const kolomJumlah = document.createElement('td');
+        kolomJumlah.appendChild(inputJumlah);
+        const kolomHarga = document.createElement('td');
+        kolomHarga.appendChild(inputHarga);
+        const kolomSubtotal = document.createElement('td');
+        kolomSubtotal.className = 'text-end sub';
+        kolomSubtotal.textContent = 'Rp 0';
+        const kolomHapus = document.createElement('td');
+        kolomHapus.className = 'text-end';
+        const tombolHapus = document.createElement('button');
+        tombolHapus.type = 'button';
+        tombolHapus.className = 'btn btn-sm btn-outline-danger btn-hapus';
+        tombolHapus.title = 'Hapus baris';
+        tombolHapus.innerHTML = '<i class="bi bi-trash"></i>';
+        kolomHapus.appendChild(tombolHapus);
+
+        baris.append(kolomBarang, kolomJumlah, kolomHarga, kolomSubtotal, kolomHapus);
+        tbody.appendChild(baris);
         hitung();
     }
 
-    document.getElementById('btn-tambah')?.addEventListener('click', () => tambahBaris({}));
+    tombolTambah.addEventListener('click', () => tambahBaris());
     tbody.addEventListener('input', hitung);
-    tbody.addEventListener('click', e => {
-        const btn = e.target.closest('.btn-hapus');
-        if (btn && tbody.querySelectorAll('tr').length > 1) { btn.closest('tr').remove(); hitung(); }
+    tbody.addEventListener('change', hitung);
+    tbody.addEventListener('click', (event) => {
+        const tombol = event.target.closest('.btn-hapus');
+        if (!tombol) return;
+        if (tbody.querySelectorAll('tr').length <= 1) {
+            alert('Minimal harus ada satu baris barang.');
+            return;
+        }
+        tombol.closest('tr').remove();
+        hitung();
     });
 
-    if (document.getElementById('form-masuk')) {
-        Object.values(awal).forEach(d => tambahBaris(d));
-    }
+    // Cegah klik ganda yang dapat mengirim pencatatan dua kali.
+    form.addEventListener('submit', (event) => {
+        if (!form.reportValidity()) {
+            event.preventDefault();
+            return;
+        }
+        const tombolSimpan = form.querySelector('button[type="submit"], button:not([type])');
+        if (tombolSimpan) {
+            tombolSimpan.disabled = true;
+            tombolSimpan.dataset.teksAwal = tombolSimpan.textContent.trim();
+            tombolSimpan.textContent = 'Menyimpan...';
+        }
+    });
+
+    (Array.isArray(dataAwal) && dataAwal.length ? dataAwal : [{}]).forEach(tambahBaris);
+})();
 </script>
 @endpush
